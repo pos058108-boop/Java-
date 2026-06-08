@@ -1,0 +1,7 @@
+git add .
+
+git commit -m '此次修改内容'
+
+git pull
+
+git push
