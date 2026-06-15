@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MonitorMapper">
+    
+    <resultMap type="Monitor" id="MonitorResult">
+        <result property="name"    column="name"    />
+        <result property="price"    column="price"    />
+        <result property="screenSize"    column="screen_size"    />
+        <result property="resolution"    column="resolution"    />
+        <result property="refreshRate"    column="refresh_rate"    />
+        <result property="responseTime"    column="response_time"    />
+        <result property="panelType"    column="panel_type"    />
+        <result property="aspectRatio"    column="aspect_ratio"    />
+    </resultMap>
+
+    <sql id="selectMonitorVo">
+        select name, price, screen_size, resolution, refresh_rate, response_time, panel_type, aspect_ratio from monitor
+    </sql>
+
+    <select id="selectMonitorList" parameterType="Monitor" resultMap="MonitorResult">
+        <include refid="selectMonitorVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="screenSize != null "> and screen_size = #{screenSize}</if>
+            <if test="resolution != null "> and resolution = #{resolution}</if>
+            <if test="refreshRate != null "> and refresh_rate = #{refreshRate}</if>
+            <if test="responseTime != null "> and response_time = #{responseTime}</if>
+            <if test="panelType != null  and panelType != ''"> and panel_type = #{panelType}</if>
+            <if test="aspectRatio != null  and aspectRatio != ''"> and aspect_ratio = #{aspectRatio}</if>
+        </where>
+    </select>
+    
+    <select id="selectMonitorByName" parameterType="String" resultMap="MonitorResult">
+        <include refid="selectMonitorVo"/>
+        where name = #{name}
+    </select>
+
+    <insert id="insertMonitor" parameterType="Monitor">
+        insert into monitor
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="price != null">price,</if>
+            <if test="screenSize != null">screen_size,</if>
+            <if test="resolution != null">resolution,</if>
+            <if test="refreshRate != null">refresh_rate,</if>
+            <if test="responseTime != null">response_time,</if>
+            <if test="panelType != null">panel_type,</if>
+            <if test="aspectRatio != null">aspect_ratio,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="price != null">#{price},</if>
+            <if test="screenSize != null">#{screenSize},</if>
+            <if test="resolution != null">#{resolution},</if>
+            <if test="refreshRate != null">#{refreshRate},</if>
+            <if test="responseTime != null">#{responseTime},</if>
+            <if test="panelType != null">#{panelType},</if>
+            <if test="aspectRatio != null">#{aspectRatio},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMonitor" parameterType="Monitor">
+        update monitor
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="price != null">price = #{price},</if>
+            <if test="screenSize != null">screen_size = #{screenSize},</if>
+            <if test="resolution != null">resolution = #{resolution},</if>
+            <if test="refreshRate != null">refresh_rate = #{refreshRate},</if>
+            <if test="responseTime != null">response_time = #{responseTime},</if>
+            <if test="panelType != null">panel_type = #{panelType},</if>
+            <if test="aspectRatio != null">aspect_ratio = #{aspectRatio},</if>
+        </trim>
+        where name = #{name}
+    </update>
+
+    <delete id="deleteMonitorByName" parameterType="String">
+        delete from monitor where name = #{name}
+    </delete>
+
+    <delete id="deleteMonitorByNames" parameterType="String">
+        delete from monitor where name in 
+        <foreach item="name" collection="array" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+    </delete>
+
+</mapper>

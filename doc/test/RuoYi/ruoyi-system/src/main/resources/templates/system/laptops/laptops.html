@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('笔记本电脑列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+                        <ul>
+                            <li>
+                                <label>笔记本品牌：</label>
+                                <input type="text" name="Manufacturer"/>
+                            </li>
+                            <li>
+                                <label>笔记本型号：</label>
+                                <input type="text" name="modelName"/>
+                            </li>
+                            <li>
+                                <label>产品类别(游戏本/办公本)：</label>
+                                <input type="text" name="category"/>
+                            </li>
+                            <li>
+                                <label>屏幕尺寸(英寸)：</label>
+                                <input type="text" name="screenSize"/>
+                            </li>
+                            <li>
+                                <label>屏幕详细参数：</label>
+                                <input type="text" name="screen"/>
+                            </li>
+                            <li>
+                                <label>搭载处理器型号：</label>
+                                <input type="text" name="cpu"/>
+                            </li>
+                            <li>
+                                <label>内存配置：</label>
+                                <input type="text" name="ram"/>
+                            </li>
+                            <li>
+                                <label>存储配置：</label>
+                                <input type="text" name="storage"/>
+                            </li>
+                            <li>
+                                <label>显卡型号：</label>
+                                <input type="text" name="gpu"/>
+                            </li>
+                            <li>
+                                <label>操作系统：</label>
+                                <input type="text" name="operatingSystem"/>
+                            </li>
+                            <li>
+                                <label>系统版本：</label>
+                                <input type="text" name="operatingSystemVersion"/>
+                            </li>
+                            <li>
+                                <label>整机重量(kg)：</label>
+                                <input type="text" name="weight"/>
+                            </li>
+                            <li>
+                                <label>售价(欧元)：</label>
+                                <input type="text" name="priceEuros"/>
+                            </li>
+                            <li>
+                                <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                                <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="system:laptops:add">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+                <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="system:laptops:edit">
+                    <i class="fa fa-edit"></i> 修改
+                </a>
+                <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="system:laptops:remove">
+                    <i class="fa fa-remove"></i> 删除
+                </a>
+                <a class="btn btn-warning" onclick="$.table.exportExcel()" shiro:hasPermission="system:laptops:export">
+                    <i class="fa fa-download"></i> 导出
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('system:laptops:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('system:laptops:remove')}]];
+        var prefix = ctx + "system/laptops";
+
+        $(function() {
+            var options = {
+                url: prefix + "/list",
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                exportUrl: prefix + "/export",
+                modalName: "笔记本电脑",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'Manufacturer',
+                    title: '笔记本品牌'
+                },
+                {
+                    field: 'modelName',
+                    title: '笔记本型号'
+                },
+                {
+                    field: 'category',
+                    title: '产品类别(游戏本/办公本)'
+                },
+                {
+                    field: 'screenSize',
+                    title: '屏幕尺寸(英寸)'
+                },
+                {
+                    field: 'screen',
+                    title: '屏幕详细参数'
+                },
+                {
+                    field: 'cpu',
+                    title: '搭载处理器型号'
+                },
+                {
+                    field: 'ram',
+                    title: '内存配置'
+                },
+                {
+                    field: 'storage',
+                    title: '存储配置'
+                },
+                {
+                    field: 'gpu',
+                    title: '显卡型号'
+                },
+                {
+                    field: 'priceEuros',
+                    title: '售价(欧元)'
+                },
+                {
+                    title: '操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.Manufacturer + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.Manufacturer + '\')"><i class="fa fa-remove"></i>删除</a>');
+                        return actions.join('');
+                    }
+                }]
+            };
+            $.table.init(options);
+        });
+    </script>
+</body>
+</html>

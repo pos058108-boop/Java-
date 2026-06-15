@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MotherboardMapper">
+    
+    <resultMap type="Motherboard" id="MotherboardResult">
+        <result property="name"    column="name"    />
+        <result property="price"    column="price"    />
+        <result property="socket"    column="socket"    />
+        <result property="formFactor"    column="form_factor"    />
+        <result property="maxMemory"    column="max_memory"    />
+        <result property="memorySlots"    column="memory_slots"    />
+        <result property="color"    column="color"    />
+    </resultMap>
+
+    <sql id="selectMotherboardVo">
+        select name, price, socket, form_factor, max_memory, memory_slots, color from motherboard
+    </sql>
+
+    <select id="selectMotherboardList" parameterType="Motherboard" resultMap="MotherboardResult">
+        <include refid="selectMotherboardVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="socket != null  and socket != ''"> and socket = #{socket}</if>
+            <if test="formFactor != null  and formFactor != ''"> and form_factor = #{formFactor}</if>
+            <if test="maxMemory != null "> and max_memory = #{maxMemory}</if>
+            <if test="memorySlots != null "> and memory_slots = #{memorySlots}</if>
+            <if test="color != null  and color != ''"> and color = #{color}</if>
+        </where>
+    </select>
+    
+    <select id="selectMotherboardByName" parameterType="String" resultMap="MotherboardResult">
+        <include refid="selectMotherboardVo"/>
+        where name = #{name}
+    </select>
+
+    <insert id="insertMotherboard" parameterType="Motherboard">
+        insert into motherboard
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="price != null">price,</if>
+            <if test="socket != null">socket,</if>
+            <if test="formFactor != null">form_factor,</if>
+            <if test="maxMemory != null">max_memory,</if>
+            <if test="memorySlots != null">memory_slots,</if>
+            <if test="color != null">color,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="price != null">#{price},</if>
+            <if test="socket != null">#{socket},</if>
+            <if test="formFactor != null">#{formFactor},</if>
+            <if test="maxMemory != null">#{maxMemory},</if>
+            <if test="memorySlots != null">#{memorySlots},</if>
+            <if test="color != null">#{color},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMotherboard" parameterType="Motherboard">
+        update motherboard
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="price != null">price = #{price},</if>
+            <if test="socket != null">socket = #{socket},</if>
+            <if test="formFactor != null">form_factor = #{formFactor},</if>
+            <if test="maxMemory != null">max_memory = #{maxMemory},</if>
+            <if test="memorySlots != null">memory_slots = #{memorySlots},</if>
+            <if test="color != null">color = #{color},</if>
+        </trim>
+        where name = #{name}
+    </update>
+
+    <delete id="deleteMotherboardByName" parameterType="String">
+        delete from motherboard where name = #{name}
+    </delete>
+
+    <delete id="deleteMotherboardByNames" parameterType="String">
+        delete from motherboard where name in 
+        <foreach item="name" collection="array" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+    </delete>
+
+</mapper>

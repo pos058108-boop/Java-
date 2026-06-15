@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.InternalHardDriveMapper">
+    
+    <resultMap type="InternalHardDrive" id="InternalHardDriveResult">
+        <result property="name"    column="name"    />
+        <result property="price"    column="price"    />
+        <result property="capacity"    column="capacity"    />
+        <result property="pricePerGb"    column="price_per_gb"    />
+        <result property="type"    column="type"    />
+        <result property="cache"    column="cache"    />
+        <result property="formFactor"    column="form_factor"    />
+        <result property="interface"    column="interface"    />
+    </resultMap>
+
+    <sql id="selectInternalHardDriveVo">
+        select name, price, capacity, price_per_gb, type, cache, form_factor, interface from internal_hard_drive
+    </sql>
+
+    <select id="selectInternalHardDriveList" parameterType="InternalHardDrive" resultMap="InternalHardDriveResult">
+        <include refid="selectInternalHardDriveVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="capacity != null "> and capacity = #{capacity}</if>
+            <if test="pricePerGb != null "> and price_per_gb = #{pricePerGb}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="cache != null "> and cache = #{cache}</if>
+            <if test="formFactor != null  and formFactor != ''"> and form_factor = #{formFactor}</if>
+            <if test="interface != null  and interface != ''"> and interface = #{interface}</if>
+        </where>
+    </select>
+    
+    <select id="selectInternalHardDriveByName" parameterType="String" resultMap="InternalHardDriveResult">
+        <include refid="selectInternalHardDriveVo"/>
+        where name = #{name}
+    </select>
+
+    <insert id="insertInternalHardDrive" parameterType="InternalHardDrive">
+        insert into internal_hard_drive
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="price != null">price,</if>
+            <if test="capacity != null">capacity,</if>
+            <if test="pricePerGb != null">price_per_gb,</if>
+            <if test="type != null">type,</if>
+            <if test="cache != null">cache,</if>
+            <if test="formFactor != null">form_factor,</if>
+            <if test="interface != null">interface,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="price != null">#{price},</if>
+            <if test="capacity != null">#{capacity},</if>
+            <if test="pricePerGb != null">#{pricePerGb},</if>
+            <if test="type != null">#{type},</if>
+            <if test="cache != null">#{cache},</if>
+            <if test="formFactor != null">#{formFactor},</if>
+            <if test="interface != null">#{interface},</if>
+         </trim>
+    </insert>
+
+    <update id="updateInternalHardDrive" parameterType="InternalHardDrive">
+        update internal_hard_drive
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="price != null">price = #{price},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="pricePerGb != null">price_per_gb = #{pricePerGb},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="cache != null">cache = #{cache},</if>
+            <if test="formFactor != null">form_factor = #{formFactor},</if>
+            <if test="interface != null">interface = #{interface},</if>
+        </trim>
+        where name = #{name}
+    </update>
+
+    <delete id="deleteInternalHardDriveByName" parameterType="String">
+        delete from internal_hard_drive where name = #{name}
+    </delete>
+
+    <delete id="deleteInternalHardDriveByNames" parameterType="String">
+        delete from internal_hard_drive where name in 
+        <foreach item="name" collection="array" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+    </delete>
+
+</mapper>

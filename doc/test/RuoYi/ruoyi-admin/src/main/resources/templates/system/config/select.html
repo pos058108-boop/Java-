@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('自助装机选配')" />
+    <title>自助装机选配</title>
+    <style>
+        .total-price { text-align: right; font-size: 18px; margin-top: 20px; padding: 15px; background-color: #f5f5f5; border-radius: 4px; }
+        .price-number { color: #f56c6c; font-size: 28px; font-weight: bold; }
+        .required-star { color: red; }
+    </style>
+</head>
+<body class="gray-bg">
+<div class="wrapper wrapper-content animated fadeInRight">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5><i class="fa fa-desktop"></i> 自助装机选配</h5>
+                    <div class="ibox-tools">
+                        <button type="button" class="btn btn-primary btn-sm" id="saveBtn"><i class="fa fa-save"></i> 保存装机单</button>
+                    </div>
+                </div>
+                <div class="ibox-content">
+                    <form class="form-horizontal">
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label"><span class="required-star">*</span> 配置单名称：</label>
+                            <div class="col-sm-4"><input type="text" class="form-control" id="configName" placeholder="请输入配置单名称"></div>
+                        </div>
+                        <div class="hr-line-dashed"></div>
+
+                        <div class="form-group"><label class="col-sm-2 control-label"><span class="required-star">*</span> CPU：</label><div class="col-sm-4"><select class="form-control" id="cpuSelect"><option value="">请选择CPU</option></select></div></div>
+                        <div class="form-group"><label class="col-sm-2 control-label"><span class="required-star">*</span> 主板：</label><div class="col-sm-4"><select class="form-control" id="motherboardSelect"><option value="">请选择主板</option></select></div></div>
+                        <div class="form-group"><label class="col-sm-2 control-label"><span class="required-star">*</span> 内存：</label><div class="col-sm-4"><select class="form-control" id="memorySelect"><option value="">请选择内存</option></select></div></div>
+                        <div class="form-group"><label class="col-sm-2 control-label"><span class="required-star">*</span> 硬盘：</label><div class="col-sm-4"><select class="form-control" id="harddiskSelect"><option value="">请选择硬盘</option></select></div></div>
+                        <div class="form-group"><label class="col-sm-2 control-label"><span class="required-star">*</span> 显卡：</label><div class="col-sm-4"><select class="form-control" id="gpuSelect"><option value="">请选择显卡</option></select></div></div>
+                        <div class="form-group"><label class="col-sm-2 control-label"><span class="required-star">*</span> 显示器：</label><div class="col-sm-4"><select class="form-control" id="monitorSelect"><option value="">请选择显示器</option></select></div></div>
+
+                        <div class="hr-line-dashed"></div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">已选配置详情：</label>
+                            <div class="col-sm-10">
+                                <table class="table table-bordered table-striped" id="detailTable">
+                                    <thead><tr><th width="120">硬件类型</th><th>硬件名称</th><th>参数规格</th><th width="120">单价(元)</th></tr></thead>
+                                    <tbody><tr><td colspan="4" style="text-align: center;">请选择硬件</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="hr-line-dashed"></div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">总价：</label>
+                            <div class="col-sm-10"><div class="total-price">合计：<span class="price-number" id="totalPrice">¥0.00</span></div></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+
+<script>
+    var hardwareData = {cpuList:[], motherboardList:[], memoryList:[], harddiskList:[], gpuList:[], monitorList:[]};
+    var selectedItems = {cpu:null, motherboard:null, memory:null, harddisk:null, gpu:null, monitor:null};
+
+    $(document).ready(function() {
+        loadHardwareData();
+        $('#cpuSelect').change(function(){ updateSelectionFromOption('cpu', this); });
+        $('#motherboardSelect').change(function(){ updateSelectionFromOption('motherboard', this); });
+        $('#memorySelect').change(function(){ updateSelectionFromOption('memory', this); });
+        $('#harddiskSelect').change(function(){ updateSelectionFromOption('harddisk', this); });
+        $('#gpuSelect').change(function(){ updateSelectionFromOption('gpu', this); });
+        $('#monitorSelect').change(function(){ updateSelectionFromOption('monitor', this); });
+        $('#saveBtn').click(saveConfig);
+    });
+
+    function loadHardwareData() {
+        $.ajax({
+            url: '/system/hardware/listAll',
+            type: 'GET',
+            dataType: 'json',
+            success: function(res) {
+                if (res.code == 0) {
+                    hardwareData = res.data;
+                    renderSelectOptions();
+                } else {
+                    layer.msg('加载硬件数据失败');
+                }
+            },
+            error: function() { layer.msg('网络错误'); }
+        });
+    }
+
+    function renderSelectOptions() {
+        var lists = [
+            {id:'cpu', data:hardwareData.cpuList},
+            {id:'motherboard', data:hardwareData.motherboardList},
+            {id:'memory', data:hardwareData.memoryList},
+            {id:'harddisk', data:hardwareData.harddiskList},
+            {id:'gpu', data:hardwareData.gpuList},
+            {id:'monitor', data:hardwareData.monitorList}
+        ];
+        $.each(lists, function(i, obj) {
+            var html = '<option value="">请选择</option>';
+            $.each(obj.data, function(j, item) {
+                // 如果对象本身没有 id 或 cpuId 等，则使用索引 j 作为临时 ID
+                var idVal = item.id || item.cpuId || item.motherboardId || item.memoryId || item.harddiskId || item.gpuId || item.monitorId;
+                if (idVal == null) {
+                    idVal = j + 1;  // 临时 ID，从1开始
+                }
+                var nameVal = item.name || item.cpuName || item.motherboardName || item.memoryName || item.harddiskName || item.gpuName || item.monitorName || '未知';
+                var paramsVal = item.params || item.spec || '';
+                var priceVal = item.price || 0;
+                html += '<option value="' + idVal + '" data-name="' + nameVal + '" data-params="' + paramsVal + '" data-price="' + priceVal + '">'
+                    + nameVal + ' - ' + paramsVal + ' - ¥' + priceVal + '</option>';
+            });
+            $('#' + obj.id + 'Select').html(html);
+        });
+    }
+
+    function updateSelectionFromOption(type, selectElement) {
+        var selectedOption = $(selectElement).find('option:selected');
+        var val = selectedOption.val();
+        if (val && val !== '') {
+            selectedItems[type] = {
+                id: val,
+                name: selectedOption.data('name'),
+                params: selectedOption.data('params'),
+                price: parseFloat(selectedOption.data('price')) || 0
+            };
+        } else {
+            selectedItems[type] = null;
+        }
+        updateDetailTable();
+        calculateTotal();
+    }
+
+    function updateDetailTable() {
+        var types = [
+            {key:'cpu', label:'CPU'},
+            {key:'motherboard', label:'主板'},
+            {key:'memory', label:'内存'},
+            {key:'harddisk', label:'硬盘'},
+            {key:'gpu', label:'显卡'},
+            {key:'monitor', label:'显示器'}
+        ];
+        var html = '';
+        $.each(types, function(i, t) {
+            var item = selectedItems[t.key];
+            if (item) {
+                html += '<tr><td>' + t.label + '</td><td>' + item.name + '</td><td>' + (item.params || '') + '</td><td>¥' + item.price.toFixed(2) + '</td></tr>';
+            } else {
+                html += '<tr><td>' + t.label + '</td><td colspan="3" style="color:#999;">未选择</td></tr>';
+            }
+        });
+        $('#detailTable tbody').html(html);
+    }
+
+    function calculateTotal() {
+        var total = 0;
+        $.each(selectedItems, function(k, v) {
+            if (v && v.price) total += v.price;
+        });
+        $('#totalPrice').text('¥' + total.toFixed(2));
+    }
+
+    function saveConfig() {
+        var configName = $('#configName').val();
+        if (!configName) { layer.msg('请填写配置单名称'); return; }
+        var hasNull = false;
+        $.each(selectedItems, function(k, v) { if (!v) hasNull = true; });
+        if (hasNull) { layer.msg('请完成所有硬件选择'); return; }
+
+        var data = {
+            configName: configName,
+            cpuId: selectedItems.cpu.id,
+            cpuName: selectedItems.cpu.name,
+            cpuPrice: selectedItems.cpu.price,
+            motherboardId: selectedItems.motherboard.id,
+            motherboardName: selectedItems.motherboard.name,
+            motherboardPrice: selectedItems.motherboard.price,
+            memoryId: selectedItems.memory.id,
+            memoryName: selectedItems.memory.name,
+            memoryPrice: selectedItems.memory.price,
+            harddiskId: selectedItems.harddisk.id,
+            harddiskName: selectedItems.harddisk.name,
+            harddiskPrice: selectedItems.harddisk.price,
+            gpuId: selectedItems.gpu.id,
+            gpuName: selectedItems.gpu.name,
+            gpuPrice: selectedItems.gpu.price,
+            monitorId: selectedItems.monitor.id,
+            monitorName: selectedItems.monitor.name,
+            monitorPrice: selectedItems.monitor.price
+        };
+
+        $.ajax({
+            url: '/system/computer/config',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function(res) {
+                if (res.code == 200) {
+                    layer.msg('保存成功', {icon:1, time:1500}, function(){ location.href = '/system/computer/config'; });
+                } else {
+                    layer.msg('保存失败: ' + (res.msg || '未知错误'));
+                }
+            },
+            error: function() { layer.msg('保存失败'); }
+        });
+    }
+</script>
+</body>
+</html>

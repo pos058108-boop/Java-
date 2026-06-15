@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+    <th:block th:include="include :: header('修改笔记本电脑')" />
+</head>
+<body class="white-bg">
+    <div class="wrapper wrapper-content animated fadeInRight ibox-content">
+        <form class="form-horizontal m" id="form-laptops-edit" th:object="${laptops}">
+            <input name="Manufacturer" th:field="*{Manufacturer}" type="hidden">
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">笔记本品牌：</label>
+                    <div class="col-sm-8">
+                        <input name="Manufacturer" th:field="*{Manufacturer}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">笔记本型号：</label>
+                    <div class="col-sm-8">
+                        <input name="modelName" th:field="*{modelName}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">产品类别(游戏本/办公本)：</label>
+                    <div class="col-sm-8">
+                        <input name="category" th:field="*{category}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">屏幕尺寸(英寸)：</label>
+                    <div class="col-sm-8">
+                        <input name="screenSize" th:field="*{screenSize}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">屏幕详细参数：</label>
+                    <div class="col-sm-8">
+                        <input name="screen" th:field="*{screen}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">搭载处理器型号：</label>
+                    <div class="col-sm-8">
+                        <input name="cpu" th:field="*{cpu}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">内存配置：</label>
+                    <div class="col-sm-8">
+                        <input name="ram" th:field="*{ram}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">存储配置：</label>
+                    <div class="col-sm-8">
+                        <input name="storage" th:field="*{storage}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">显卡型号：</label>
+                    <div class="col-sm-8">
+                        <input name="gpu" th:field="*{gpu}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">操作系统：</label>
+                    <div class="col-sm-8">
+                        <input name="operatingSystem" th:field="*{operatingSystem}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">系统版本：</label>
+                    <div class="col-sm-8">
+                        <input name="operatingSystemVersion" th:field="*{operatingSystemVersion}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">整机重量(kg)：</label>
+                    <div class="col-sm-8">
+                        <input name="weight" th:field="*{weight}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">售价(欧元)：</label>
+                    <div class="col-sm-8">
+                        <input name="priceEuros" th:field="*{priceEuros}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var prefix = ctx + "system/laptops";
+        $("#form-laptops-edit").validate({
+            focusCleanup: true
+        });
+
+        function submitHandler() {
+            if ($.validate.form()) {
+                $.operate.save(prefix + "/edit", $('#form-laptops-edit').serialize());
+            }
+        }
+    </script>
+</body>
+</html>

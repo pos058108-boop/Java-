@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.PowerSupplyMapper">
+    
+    <resultMap type="PowerSupply" id="PowerSupplyResult">
+        <result property="name"    column="name"    />
+        <result property="price"    column="price"    />
+        <result property="type"    column="type"    />
+        <result property="efficiency"    column="efficiency"    />
+        <result property="wattage"    column="wattage"    />
+        <result property="modular"    column="modular"    />
+        <result property="color"    column="color"    />
+    </resultMap>
+
+    <sql id="selectPowerSupplyVo">
+        select name, price, type, efficiency, wattage, modular, color from power_supply
+    </sql>
+
+    <select id="selectPowerSupplyList" parameterType="PowerSupply" resultMap="PowerSupplyResult">
+        <include refid="selectPowerSupplyVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="efficiency != null  and efficiency != ''"> and efficiency = #{efficiency}</if>
+            <if test="wattage != null "> and wattage = #{wattage}</if>
+            <if test="modular != null  and modular != ''"> and modular = #{modular}</if>
+            <if test="color != null  and color != ''"> and color = #{color}</if>
+        </where>
+    </select>
+    
+    <select id="selectPowerSupplyByName" parameterType="String" resultMap="PowerSupplyResult">
+        <include refid="selectPowerSupplyVo"/>
+        where name = #{name}
+    </select>
+
+    <insert id="insertPowerSupply" parameterType="PowerSupply">
+        insert into power_supply
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="price != null">price,</if>
+            <if test="type != null">type,</if>
+            <if test="efficiency != null">efficiency,</if>
+            <if test="wattage != null">wattage,</if>
+            <if test="modular != null">modular,</if>
+            <if test="color != null">color,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="price != null">#{price},</if>
+            <if test="type != null">#{type},</if>
+            <if test="efficiency != null">#{efficiency},</if>
+            <if test="wattage != null">#{wattage},</if>
+            <if test="modular != null">#{modular},</if>
+            <if test="color != null">#{color},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePowerSupply" parameterType="PowerSupply">
+        update power_supply
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="price != null">price = #{price},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="efficiency != null">efficiency = #{efficiency},</if>
+            <if test="wattage != null">wattage = #{wattage},</if>
+            <if test="modular != null">modular = #{modular},</if>
+            <if test="color != null">color = #{color},</if>
+        </trim>
+        where name = #{name}
+    </update>
+
+    <delete id="deletePowerSupplyByName" parameterType="String">
+        delete from power_supply where name = #{name}
+    </delete>
+
+    <delete id="deletePowerSupplyByNames" parameterType="String">
+        delete from power_supply where name in 
+        <foreach item="name" collection="array" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+    </delete>
+
+</mapper>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ComputerConfigMapper">
+    
+    <resultMap type="ComputerConfig" id="ComputerConfigResult">
+        <result property="configId"    column="config_id"    />
+        <result property="configCode"    column="config_code"    />
+        <result property="userId"    column="user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="configName"    column="config_name"    />
+        <result property="cpuId"    column="cpu_id"    />
+        <result property="cpuName"    column="cpu_name"    />
+        <result property="cpuPrice"    column="cpu_price"    />
+        <result property="motherboardId"    column="motherboard_id"    />
+        <result property="motherboardName"    column="motherboard_name"    />
+        <result property="motherboardPrice"    column="motherboard_price"    />
+        <result property="memoryId"    column="memory_id"    />
+        <result property="memoryName"    column="memory_name"    />
+        <result property="memoryPrice"    column="memory_price"    />
+        <result property="harddiskId"    column="harddisk_id"    />
+        <result property="harddiskName"    column="harddisk_name"    />
+        <result property="harddiskPrice"    column="harddisk_price"    />
+        <result property="gpuId"    column="gpu_id"    />
+        <result property="gpuName"    column="gpu_name"    />
+        <result property="gpuPrice"    column="gpu_price"    />
+        <result property="monitorId"    column="monitor_id"    />
+        <result property="monitorName"    column="monitor_name"    />
+        <result property="monitorPrice"    column="monitor_price"    />
+        <result property="totalPrice"    column="total_price"    />
+        <result property="status"    column="status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectComputerConfigVo">
+        select config_id, config_code, user_id, user_name, config_name, cpu_id, cpu_name, cpu_price, motherboard_id, motherboard_name, motherboard_price, memory_id, memory_name, memory_price, harddisk_id, harddisk_name, harddisk_price, gpu_id, gpu_name, gpu_price, monitor_id, monitor_name, monitor_price, total_price, status, create_by, create_time, remark from computer_config
+    </sql>
+
+    <select id="selectComputerConfigList" parameterType="ComputerConfig" resultMap="ComputerConfigResult">
+        <include refid="selectComputerConfigVo"/>
+        <where>  
+            <if test="configCode != null  and configCode != ''"> and config_code = #{configCode}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="configName != null  and configName != ''"> and config_name like concat('%', #{configName}, '%')</if>
+            <if test="cpuId != null "> and cpu_id = #{cpuId}</if>
+            <if test="cpuName != null  and cpuName != ''"> and cpu_name like concat('%', #{cpuName}, '%')</if>
+            <if test="cpuPrice != null "> and cpu_price = #{cpuPrice}</if>
+            <if test="motherboardId != null "> and motherboard_id = #{motherboardId}</if>
+            <if test="motherboardName != null  and motherboardName != ''"> and motherboard_name like concat('%', #{motherboardName}, '%')</if>
+            <if test="motherboardPrice != null "> and motherboard_price = #{motherboardPrice}</if>
+            <if test="memoryId != null "> and memory_id = #{memoryId}</if>
+            <if test="memoryName != null  and memoryName != ''"> and memory_name like concat('%', #{memoryName}, '%')</if>
+            <if test="memoryPrice != null "> and memory_price = #{memoryPrice}</if>
+            <if test="harddiskId != null "> and harddisk_id = #{harddiskId}</if>
+            <if test="harddiskName != null  and harddiskName != ''"> and harddisk_name like concat('%', #{harddiskName}, '%')</if>
+            <if test="harddiskPrice != null "> and harddisk_price = #{harddiskPrice}</if>
+            <if test="gpuId != null "> and gpu_id = #{gpuId}</if>
+            <if test="gpuName != null  and gpuName != ''"> and gpu_name like concat('%', #{gpuName}, '%')</if>
+            <if test="gpuPrice != null "> and gpu_price = #{gpuPrice}</if>
+            <if test="monitorId != null "> and monitor_id = #{monitorId}</if>
+            <if test="monitorName != null  and monitorName != ''"> and monitor_name like concat('%', #{monitorName}, '%')</if>
+            <if test="monitorPrice != null "> and monitor_price = #{monitorPrice}</if>
+            <if test="totalPrice != null "> and total_price = #{totalPrice}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectComputerConfigByConfigId" parameterType="Long" resultMap="ComputerConfigResult">
+        <include refid="selectComputerConfigVo"/>
+        where config_id = #{configId}
+    </select>
+
+    <insert id="insertComputerConfig" parameterType="ComputerConfig" useGeneratedKeys="true" keyProperty="configId">
+        insert into computer_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="configCode != null and configCode != ''">config_code,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="configName != null">config_name,</if>
+            <if test="cpuId != null">cpu_id,</if>
+            <if test="cpuName != null">cpu_name,</if>
+            <if test="cpuPrice != null">cpu_price,</if>
+            <if test="motherboardId != null">motherboard_id,</if>
+            <if test="motherboardName != null">motherboard_name,</if>
+            <if test="motherboardPrice != null">motherboard_price,</if>
+            <if test="memoryId != null">memory_id,</if>
+            <if test="memoryName != null">memory_name,</if>
+            <if test="memoryPrice != null">memory_price,</if>
+            <if test="harddiskId != null">harddisk_id,</if>
+            <if test="harddiskName != null">harddisk_name,</if>
+            <if test="harddiskPrice != null">harddisk_price,</if>
+            <if test="gpuId != null">gpu_id,</if>
+            <if test="gpuName != null">gpu_name,</if>
+            <if test="gpuPrice != null">gpu_price,</if>
+            <if test="monitorId != null">monitor_id,</if>
+            <if test="monitorName != null">monitor_name,</if>
+            <if test="monitorPrice != null">monitor_price,</if>
+            <if test="totalPrice != null">total_price,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="configCode != null and configCode != ''">#{configCode},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="configName != null">#{configName},</if>
+            <if test="cpuId != null">#{cpuId},</if>
+            <if test="cpuName != null">#{cpuName},</if>
+            <if test="cpuPrice != null">#{cpuPrice},</if>
+            <if test="motherboardId != null">#{motherboardId},</if>
+            <if test="motherboardName != null">#{motherboardName},</if>
+            <if test="motherboardPrice != null">#{motherboardPrice},</if>
+            <if test="memoryId != null">#{memoryId},</if>
+            <if test="memoryName != null">#{memoryName},</if>
+            <if test="memoryPrice != null">#{memoryPrice},</if>
+            <if test="harddiskId != null">#{harddiskId},</if>
+            <if test="harddiskName != null">#{harddiskName},</if>
+            <if test="harddiskPrice != null">#{harddiskPrice},</if>
+            <if test="gpuId != null">#{gpuId},</if>
+            <if test="gpuName != null">#{gpuName},</if>
+            <if test="gpuPrice != null">#{gpuPrice},</if>
+            <if test="monitorId != null">#{monitorId},</if>
+            <if test="monitorName != null">#{monitorName},</if>
+            <if test="monitorPrice != null">#{monitorPrice},</if>
+            <if test="totalPrice != null">#{totalPrice},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateComputerConfig" parameterType="ComputerConfig">
+        update computer_config
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="configCode != null and configCode != ''">config_code = #{configCode},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="configName != null">config_name = #{configName},</if>
+            <if test="cpuId != null">cpu_id = #{cpuId},</if>
+            <if test="cpuName != null">cpu_name = #{cpuName},</if>
+            <if test="cpuPrice != null">cpu_price = #{cpuPrice},</if>
+            <if test="motherboardId != null">motherboard_id = #{motherboardId},</if>
+            <if test="motherboardName != null">motherboard_name = #{motherboardName},</if>
+            <if test="motherboardPrice != null">motherboard_price = #{motherboardPrice},</if>
+            <if test="memoryId != null">memory_id = #{memoryId},</if>
+            <if test="memoryName != null">memory_name = #{memoryName},</if>
+            <if test="memoryPrice != null">memory_price = #{memoryPrice},</if>
+            <if test="harddiskId != null">harddisk_id = #{harddiskId},</if>
+            <if test="harddiskName != null">harddisk_name = #{harddiskName},</if>
+            <if test="harddiskPrice != null">harddisk_price = #{harddiskPrice},</if>
+            <if test="gpuId != null">gpu_id = #{gpuId},</if>
+            <if test="gpuName != null">gpu_name = #{gpuName},</if>
+            <if test="gpuPrice != null">gpu_price = #{gpuPrice},</if>
+            <if test="monitorId != null">monitor_id = #{monitorId},</if>
+            <if test="monitorName != null">monitor_name = #{monitorName},</if>
+            <if test="monitorPrice != null">monitor_price = #{monitorPrice},</if>
+            <if test="totalPrice != null">total_price = #{totalPrice},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where config_id = #{configId}
+    </update>
+
+    <delete id="deleteComputerConfigByConfigId" parameterType="Long">
+        delete from computer_config where config_id = #{configId}
+    </delete>
+
+    <delete id="deleteComputerConfigByConfigIds" parameterType="String">
+        delete from computer_config where config_id in 
+        <foreach item="configId" collection="array" open="(" separator="," close=")">
+            #{configId}
+        </foreach>
+    </delete>
+
+</mapper>

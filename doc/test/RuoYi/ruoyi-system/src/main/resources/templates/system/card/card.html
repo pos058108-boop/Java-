@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('独立显卡：显存、芯片组、长度、频率参数列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+                        <ul>
+                            <li>
+                                <label>显卡型号名称：</label>
+                                <input type="text" name="name"/>
+                            </li>
+                            <li>
+                                <label>价格(欧元)：</label>
+                                <input type="text" name="price"/>
+                            </li>
+                            <li>
+                                <label>显卡芯片组：</label>
+                                <input type="text" name="chipset"/>
+                            </li>
+                            <li>
+                                <label>显存容量(GB)：</label>
+                                <input type="text" name="memory"/>
+                            </li>
+                            <li>
+                                <label>核心主频(MHz)：</label>
+                                <input type="text" name="coreClock"/>
+                            </li>
+                            <li>
+                                <label>加速睿频(MHz)：</label>
+                                <input type="text" name="boostClock"/>
+                            </li>
+                            <li>
+                                <label>显卡颜色：</label>
+                                <input type="text" name="color"/>
+                            </li>
+                            <li>
+                                <label>显卡长度(mm)：</label>
+                                <input type="text" name="length"/>
+                            </li>
+                            <li>
+                                <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                                <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="system:card:add">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+                <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="system:card:edit">
+                    <i class="fa fa-edit"></i> 修改
+                </a>
+                <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="system:card:remove">
+                    <i class="fa fa-remove"></i> 删除
+                </a>
+                <a class="btn btn-warning" onclick="$.table.exportExcel()" shiro:hasPermission="system:card:export">
+                    <i class="fa fa-download"></i> 导出
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('system:card:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('system:card:remove')}]];
+        var prefix = ctx + "system/card";
+
+        $(function() {
+            var options = {
+                url: prefix + "/list",
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                exportUrl: prefix + "/export",
+                modalName: "独立显卡：显存、芯片组、长度、频率参数",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'name',
+                    title: '显卡型号名称'
+                },
+                {
+                    field: 'price',
+                    title: '价格(欧元)'
+                },
+                {
+                    field: 'chipset',
+                    title: '显卡芯片组'
+                },
+                {
+                    field: 'memory',
+                    title: '显存容量(GB)'
+                },
+                {
+                    field: 'coreClock',
+                    title: '核心主频(MHz)'
+                },
+                {
+                    field: 'boostClock',
+                    title: '加速睿频(MHz)'
+                },
+                {
+                    field: 'color',
+                    title: '显卡颜色'
+                },
+                {
+                    field: 'length',
+                    title: '显卡长度(mm)'
+                },
+                {
+                    title: '操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.name + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.name + '\')"><i class="fa fa-remove"></i>删除</a>');
+                        return actions.join('');
+                    }
+                }]
+            };
+            $.table.init(options);
+        });
+    </script>
+</body>
+</html>

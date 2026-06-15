@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.Cpu1Mapper">
+    
+    <resultMap type="Cpu1" id="Cpu1Result">
+        <result property="name"    column="name"    />
+        <result property="price"    column="price"    />
+        <result property="coreCount"    column="core_count"    />
+        <result property="coreClock"    column="core_clock"    />
+        <result property="boostClock"    column="boost_clock"    />
+        <result property="microarchitecture"    column="microarchitecture"    />
+        <result property="tdp"    column="tdp"    />
+        <result property="graphics"    column="graphics"    />
+    </resultMap>
+
+    <sql id="selectCpu1Vo">
+        select name, price, core_count, core_clock, boost_clock, microarchitecture, tdp, graphics from cpu
+    </sql>
+
+    <select id="selectCpu1List" parameterType="Cpu1" resultMap="Cpu1Result">
+        <include refid="selectCpu1Vo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="coreCount != null "> and core_count = #{coreCount}</if>
+            <if test="coreClock != null "> and core_clock = #{coreClock}</if>
+            <if test="boostClock != null "> and boost_clock = #{boostClock}</if>
+            <if test="microarchitecture != null  and microarchitecture != ''"> and microarchitecture = #{microarchitecture}</if>
+            <if test="tdp != null "> and tdp = #{tdp}</if>
+            <if test="graphics != null  and graphics != ''"> and graphics = #{graphics}</if>
+        </where>
+    </select>
+    
+    <select id="selectCpu1ByName" parameterType="String" resultMap="Cpu1Result">
+        <include refid="selectCpu1Vo"/>
+        where name = #{name}
+    </select>
+
+    <insert id="insertCpu1" parameterType="Cpu1">
+        insert into cpu1
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="price != null">price,</if>
+            <if test="coreCount != null">core_count,</if>
+            <if test="coreClock != null">core_clock,</if>
+            <if test="boostClock != null">boost_clock,</if>
+            <if test="microarchitecture != null">microarchitecture,</if>
+            <if test="tdp != null">tdp,</if>
+            <if test="graphics != null">graphics,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="price != null">#{price},</if>
+            <if test="coreCount != null">#{coreCount},</if>
+            <if test="coreClock != null">#{coreClock},</if>
+            <if test="boostClock != null">#{boostClock},</if>
+            <if test="microarchitecture != null">#{microarchitecture},</if>
+            <if test="tdp != null">#{tdp},</if>
+            <if test="graphics != null">#{graphics},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCpu1" parameterType="Cpu1">
+        update cpu1
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="price != null">price = #{price},</if>
+            <if test="coreCount != null">core_count = #{coreCount},</if>
+            <if test="coreClock != null">core_clock = #{coreClock},</if>
+            <if test="boostClock != null">boost_clock = #{boostClock},</if>
+            <if test="microarchitecture != null">microarchitecture = #{microarchitecture},</if>
+            <if test="tdp != null">tdp = #{tdp},</if>
+            <if test="graphics != null">graphics = #{graphics},</if>
+        </trim>
+        where name = #{name}
+    </update>
+
+    <delete id="deleteCpu1ByName" parameterType="String">
+        delete from cpu1 where name = #{name}
+    </delete>
+
+    <delete id="deleteCpu1ByNames" parameterType="String">
+        delete from cpu1 where name in 
+        <foreach item="name" collection="array" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+    </delete>
+
+</mapper>

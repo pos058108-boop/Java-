@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.LaptopsMapper">
+    
+    <resultMap type="Laptops" id="LaptopsResult">
+        <result property="Manufacturer"    column="Manufacturer"    />
+        <result property="modelName"    column="model_name"    />
+        <result property="category"    column="category"    />
+        <result property="screenSize"    column="screen_size"    />
+        <result property="screen"    column="screen"    />
+        <result property="cpu"    column="cpu"    />
+        <result property="ram"    column="ram"    />
+        <result property="storage"    column="storage"    />
+        <result property="gpu"    column="gpu"    />
+        <result property="operatingSystem"    column="operating_system"    />
+        <result property="operatingSystemVersion"    column="operating_system_version"    />
+        <result property="weight"    column="weight"    />
+        <result property="priceEuros"    column="price_euros"    />
+    </resultMap>
+
+    <sql id="selectLaptopsVo">
+        select Manufacturer, model_name, category, screen_size, screen, cpu, ram, storage, gpu, operating_system, operating_system_version, weight, price_euros from laptops
+    </sql>
+
+    <select id="selectLaptopsList" parameterType="Laptops" resultMap="LaptopsResult">
+        <include refid="selectLaptopsVo"/>
+        <where>  
+            <if test="Manufacturer != null  and Manufacturer != ''"> and Manufacturer = #{Manufacturer}</if>
+            <if test="modelName != null  and modelName != ''"> and model_name like concat('%', #{modelName}, '%')</if>
+            <if test="category != null  and category != ''"> and category = #{category}</if>
+            <if test="screenSize != null  and screenSize != ''"> and screen_size = #{screenSize}</if>
+            <if test="screen != null  and screen != ''"> and screen = #{screen}</if>
+            <if test="cpu != null  and cpu != ''"> and cpu = #{cpu}</if>
+            <if test="ram != null  and ram != ''"> and ram = #{ram}</if>
+            <if test="storage != null  and storage != ''"> and storage = #{storage}</if>
+            <if test="gpu != null  and gpu != ''"> and gpu = #{gpu}</if>
+            <if test="operatingSystem != null  and operatingSystem != ''"> and operating_system = #{operatingSystem}</if>
+            <if test="operatingSystemVersion != null  and operatingSystemVersion != ''"> and operating_system_version = #{operatingSystemVersion}</if>
+            <if test="weight != null  and weight != ''"> and weight = #{weight}</if>
+            <if test="priceEuros != null "> and price_euros = #{priceEuros}</if>
+        </where>
+    </select>
+    
+    <select id="selectLaptopsByManufacturer" parameterType="String" resultMap="LaptopsResult">
+        <include refid="selectLaptopsVo"/>
+        where Manufacturer = #{Manufacturer}
+    </select>
+
+    <insert id="insertLaptops" parameterType="Laptops">
+        insert into laptops
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="Manufacturer != null">Manufacturer,</if>
+            <if test="modelName != null">model_name,</if>
+            <if test="category != null">category,</if>
+            <if test="screenSize != null">screen_size,</if>
+            <if test="screen != null">screen,</if>
+            <if test="cpu != null">cpu,</if>
+            <if test="ram != null">ram,</if>
+            <if test="storage != null">storage,</if>
+            <if test="gpu != null">gpu,</if>
+            <if test="operatingSystem != null">operating_system,</if>
+            <if test="operatingSystemVersion != null">operating_system_version,</if>
+            <if test="weight != null">weight,</if>
+            <if test="priceEuros != null">price_euros,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="Manufacturer != null">#{Manufacturer},</if>
+            <if test="modelName != null">#{modelName},</if>
+            <if test="category != null">#{category},</if>
+            <if test="screenSize != null">#{screenSize},</if>
+            <if test="screen != null">#{screen},</if>
+            <if test="cpu != null">#{cpu},</if>
+            <if test="ram != null">#{ram},</if>
+            <if test="storage != null">#{storage},</if>
+            <if test="gpu != null">#{gpu},</if>
+            <if test="operatingSystem != null">#{operatingSystem},</if>
+            <if test="operatingSystemVersion != null">#{operatingSystemVersion},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="priceEuros != null">#{priceEuros},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLaptops" parameterType="Laptops">
+        update laptops
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="modelName != null">model_name = #{modelName},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="screenSize != null">screen_size = #{screenSize},</if>
+            <if test="screen != null">screen = #{screen},</if>
+            <if test="cpu != null">cpu = #{cpu},</if>
+            <if test="ram != null">ram = #{ram},</if>
+            <if test="storage != null">storage = #{storage},</if>
+            <if test="gpu != null">gpu = #{gpu},</if>
+            <if test="operatingSystem != null">operating_system = #{operatingSystem},</if>
+            <if test="operatingSystemVersion != null">operating_system_version = #{operatingSystemVersion},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="priceEuros != null">price_euros = #{priceEuros},</if>
+        </trim>
+        where Manufacturer = #{Manufacturer}
+    </update>
+
+    <delete id="deleteLaptopsByManufacturer" parameterType="String">
+        delete from laptops where Manufacturer = #{Manufacturer}
+    </delete>
+
+    <delete id="deleteLaptopsByManufacturers" parameterType="String">
+        delete from laptops where Manufacturer in 
+        <foreach item="Manufacturer" collection="array" open="(" separator="," close=")">
+            #{Manufacturer}
+        </foreach>
+    </delete>
+
+</mapper>

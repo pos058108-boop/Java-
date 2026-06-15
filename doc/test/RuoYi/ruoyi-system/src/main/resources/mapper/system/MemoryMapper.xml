@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.MemoryMapper">
+    
+    <resultMap type="Memory" id="MemoryResult">
+        <result property="name"    column="name"    />
+        <result property="price"    column="price"    />
+        <result property="speed"    column="speed"    />
+        <result property="modules"    column="modules"    />
+        <result property="pricePerGb"    column="price_per_gb"    />
+        <result property="color"    column="color"    />
+        <result property="firstWordLatency"    column="first_word_latency"    />
+        <result property="casLatency"    column="cas_latency"    />
+    </resultMap>
+
+    <sql id="selectMemoryVo">
+        select name, price, speed, modules, price_per_gb, color, first_word_latency, cas_latency from memory
+    </sql>
+
+    <select id="selectMemoryList" parameterType="Memory" resultMap="MemoryResult">
+        <include refid="selectMemoryVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="speed != null "> and speed = #{speed}</if>
+            <if test="modules != null "> and modules = #{modules}</if>
+            <if test="pricePerGb != null "> and price_per_gb = #{pricePerGb}</if>
+            <if test="color != null  and color != ''"> and color = #{color}</if>
+            <if test="firstWordLatency != null "> and first_word_latency = #{firstWordLatency}</if>
+            <if test="casLatency != null "> and cas_latency = #{casLatency}</if>
+        </where>
+    </select>
+    
+    <select id="selectMemoryByName" parameterType="String" resultMap="MemoryResult">
+        <include refid="selectMemoryVo"/>
+        where name = #{name}
+    </select>
+
+    <insert id="insertMemory" parameterType="Memory">
+        insert into memory
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="price != null">price,</if>
+            <if test="speed != null">speed,</if>
+            <if test="modules != null">modules,</if>
+            <if test="pricePerGb != null">price_per_gb,</if>
+            <if test="color != null">color,</if>
+            <if test="firstWordLatency != null">first_word_latency,</if>
+            <if test="casLatency != null">cas_latency,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="price != null">#{price},</if>
+            <if test="speed != null">#{speed},</if>
+            <if test="modules != null">#{modules},</if>
+            <if test="pricePerGb != null">#{pricePerGb},</if>
+            <if test="color != null">#{color},</if>
+            <if test="firstWordLatency != null">#{firstWordLatency},</if>
+            <if test="casLatency != null">#{casLatency},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMemory" parameterType="Memory">
+        update memory
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="price != null">price = #{price},</if>
+            <if test="speed != null">speed = #{speed},</if>
+            <if test="modules != null">modules = #{modules},</if>
+            <if test="pricePerGb != null">price_per_gb = #{pricePerGb},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="firstWordLatency != null">first_word_latency = #{firstWordLatency},</if>
+            <if test="casLatency != null">cas_latency = #{casLatency},</if>
+        </trim>
+        where name = #{name}
+    </update>
+
+    <delete id="deleteMemoryByName" parameterType="String">
+        delete from memory where name = #{name}
+    </delete>
+
+    <delete id="deleteMemoryByNames" parameterType="String">
+        delete from memory where name in 
+        <foreach item="name" collection="array" open="(" separator="," close=")">
+            #{name}
+        </foreach>
+    </delete>
+
+</mapper>

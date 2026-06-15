@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('电脑配置单列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+                        <ul>
+                            <li>
+                                <label>配置单编号：</label>
+                                <input type="text" name="configCode"/>
+                            </li>
+                            <li>
+                                <label>用户ID：</label>
+                                <input type="text" name="userId"/>
+                            </li>
+                            <li>
+                                <label>用户名称：</label>
+                                <input type="text" name="userName"/>
+                            </li>
+                            <li>
+                                <label>配置单名称：</label>
+                                <input type="text" name="configName"/>
+                            </li>
+                            <li>
+                                <label>CPU ID：</label>
+                                <input type="text" name="cpuId"/>
+                            </li>
+                            <li>
+                                <label>CPU名称：</label>
+                                <input type="text" name="cpuName"/>
+                            </li>
+                            <li>
+                                <label>CPU价格：</label>
+                                <input type="text" name="cpuPrice"/>
+                            </li>
+                            <li>
+                                <label>主板ID：</label>
+                                <input type="text" name="motherboardId"/>
+                            </li>
+                            <li>
+                                <label>主板名称：</label>
+                                <input type="text" name="motherboardName"/>
+                            </li>
+                            <li>
+                                <label>主板价格：</label>
+                                <input type="text" name="motherboardPrice"/>
+                            </li>
+                            <li>
+                                <label>内存ID：</label>
+                                <input type="text" name="memoryId"/>
+                            </li>
+                            <li>
+                                <label>内存名称：</label>
+                                <input type="text" name="memoryName"/>
+                            </li>
+                            <li>
+                                <label>内存价格：</label>
+                                <input type="text" name="memoryPrice"/>
+                            </li>
+                            <li>
+                                <label>硬盘ID：</label>
+                                <input type="text" name="harddiskId"/>
+                            </li>
+                            <li>
+                                <label>硬盘名称：</label>
+                                <input type="text" name="harddiskName"/>
+                            </li>
+                            <li>
+                                <label>硬盘价格：</label>
+                                <input type="text" name="harddiskPrice"/>
+                            </li>
+                            <li>
+                                <label>显卡ID：</label>
+                                <input type="text" name="gpuId"/>
+                            </li>
+                            <li>
+                                <label>显卡名称：</label>
+                                <input type="text" name="gpuName"/>
+                            </li>
+                            <li>
+                                <label>显卡价格：</label>
+                                <input type="text" name="gpuPrice"/>
+                            </li>
+                            <li>
+                                <label>显示器ID：</label>
+                                <input type="text" name="monitorId"/>
+                            </li>
+                            <li>
+                                <label>显示器名称：</label>
+                                <input type="text" name="monitorName"/>
+                            </li>
+                            <li>
+                                <label>显示器价格：</label>
+                                <input type="text" name="monitorPrice"/>
+                            </li>
+                            <li>
+                                <label>总价：</label>
+                                <input type="text" name="totalPrice"/>
+                            </li>
+                            <li>
+                                <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                                <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="system:config:add">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+                <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="system:config:edit">
+                    <i class="fa fa-edit"></i> 修改
+                </a>
+                <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="system:config:remove">
+                    <i class="fa fa-remove"></i> 删除
+                </a>
+                <a class="btn btn-warning" onclick="$.table.exportExcel()" shiro:hasPermission="system:config:export">
+                    <i class="fa fa-download"></i> 导出
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('system:config:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('system:config:remove')}]];
+        var prefix = ctx + "system/config";
+
+        $(function() {
+            var options = {
+                url: prefix + "/list",
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                exportUrl: prefix + "/export",
+                modalName: "电脑配置单",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'configId',
+                    title: '配置单ID',
+                    visible: false
+                },
+                {
+                    field: 'configCode',
+                    title: '配置单编号'
+                },
+                {
+                    field: 'userId',
+                    title: '用户ID'
+                },
+                {
+                    field: 'userName',
+                    title: '用户名称'
+                },
+                {
+                    field: 'configName',
+                    title: '配置单名称'
+                },
+                {
+                    field: 'cpuId',
+                    title: 'CPU ID'
+                },
+                {
+                    field: 'cpuName',
+                    title: 'CPU名称'
+                },
+                {
+                    field: 'cpuPrice',
+                    title: 'CPU价格'
+                },
+                {
+                    field: 'motherboardId',
+                    title: '主板ID'
+                },
+                {
+                    field: 'motherboardName',
+                    title: '主板名称'
+                },
+                {
+                    field: 'motherboardPrice',
+                    title: '主板价格'
+                },
+                {
+                    field: 'memoryId',
+                    title: '内存ID'
+                },
+                {
+                    field: 'memoryName',
+                    title: '内存名称'
+                },
+                {
+                    field: 'memoryPrice',
+                    title: '内存价格'
+                },
+                {
+                    field: 'harddiskId',
+                    title: '硬盘ID'
+                },
+                {
+                    field: 'harddiskName',
+                    title: '硬盘名称'
+                },
+                {
+                    field: 'harddiskPrice',
+                    title: '硬盘价格'
+                },
+                {
+                    field: 'gpuId',
+                    title: '显卡ID'
+                },
+                {
+                    field: 'gpuName',
+                    title: '显卡名称'
+                },
+                {
+                    field: 'gpuPrice',
+                    title: '显卡价格'
+                },
+                {
+                    field: 'monitorId',
+                    title: '显示器ID'
+                },
+                {
+                    field: 'monitorName',
+                    title: '显示器名称'
+                },
+                {
+                    field: 'monitorPrice',
+                    title: '显示器价格'
+                },
+                {
+                    field: 'totalPrice',
+                    title: '总价'
+                },
+                {
+                    field: 'status',
+                    title: '状态'
+                },
+                {
+                    field: 'remark',
+                    title: '备注'
+                },
+                {
+                    title: '操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.configId + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.configId + '\')"><i class="fa fa-remove"></i>删除</a>');
+                        return actions.join('');
+                    }
+                }]
+            };
+            $.table.init(options);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('我的装机单')" />
+    <title>我的装机单</title>
+</head>
+<body class="gray-bg">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="ibox float-e-margins">
+                    <div class="ibox-title">
+                        <h5><i class="fa fa-list"></i> 我的装机单</h5>
+                        <div class="ibox-tools">
+                            <a class="btn btn-success btn-xs" th:href="@{/system/computer/config/select}">
+                                <i class="fa fa-plus"></i> 新增装机
+                            </a>
+                        </div>
+                    </div>
+                    <div class="ibox-content">
+                        <form id="searchForm" class="form-inline">
+                            <div class="form-group">
+                                <label>配置单名称：</label>
+                                <input type="text" class="form-control" id="configName" placeholder="请输入配置单名称">
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="searchTable()"><i class="fa fa-search"></i> 搜索</button>
+                            <button type="button" class="btn btn-warning" onclick="resetSearch()"><i class="fa fa-refresh"></i> 重置</button>
+                        </form>
+                        <div class="table-responsive">
+                            <table id="configTable" class="table table-bordered table-hover"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <th:block th:include="include :: footer" />
+    
+    <script>
+        var table;
+        $(document).ready(function() {
+            table = $('#configTable').bootstrapTable({
+                url: '/system/computer/config/list',
+                method: 'get',
+                striped: true,
+                cache: false,
+                pagination: true,
+                sortable: true,
+                sortOrder: 'desc',
+                pageNumber: 1,
+                pageSize: 10,
+                pageList: [10, 25, 50],
+                sidePagination: 'server',
+                queryParams: function(params) {
+                    return {
+                        pageNum: params.pageNumber,
+                        pageSize: params.pageSize,
+                        configName: $('#configName').val()
+                    };
+                },
+                columns: [
+                    {field: 'configId', title: '配置单ID', width: 80, align: 'center'},
+                    {field: 'configCode', title: '配置单编号', width: 200, align: 'center'},
+                    {field: 'configName', title: '配置单名称', width: 150, align: 'center'},
+                    {field: 'cpuName', title: 'CPU', width: 150},
+                    {field: 'motherboardName', title: '主板', width: 150},
+                    {field: 'memoryName', title: '内存', width: 150},
+                    {field: 'harddiskName', title: '硬盘', width: 150},
+                    {field: 'gpuName', title: '显卡', width: 150},
+                    {field: 'monitorName', title: '显示器', width: 150},
+                    {field: 'totalPrice', title: '总价(元)', width: 120, align: 'center', 
+                        formatter: function(value) { return '¥' + (value || 0); }},
+                    {field: 'createTime', title: '创建时间', width: 180, align: 'center'},
+                    {field: 'configId', title: '操作', width: 100, align: 'center',
+                        formatter: function(value) {
+                            return '<a class="btn btn-danger btn-xs" href="javascript:void(0)" onclick="delConfig(' + value + ')">删除</a>';
+                        }}
+                ]
+            });
+        });
+        
+        function searchTable() {
+            table.bootstrapTable('refresh');
+        }
+        
+        function resetSearch() {
+            $('#configName').val('');
+            table.bootstrapTable('refresh');
+        }
+        
+        function delConfig(configId) {
+            layer.confirm('确定要删除这个配置单吗？', function(index) {
+                $.ajax({
+                    url: '/system/computer/config/' + configId,
+                    type: 'DELETE',
+                    success: function(res) {
+                        if (res.code == 200) {
+                            layer.msg('删除成功');
+                            table.bootstrapTable('refresh');
+                        } else {
+                            layer.msg('删除失败');
+                        }
+                    }
+                });
+                layer.close(index);
+            });
+        }
+    </script>
+</body>
+</html>
